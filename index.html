@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DECK — Andy Lim</title>
+<style>
+  body { margin: 0; background: #e7ea3f; font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+  .wrap { text-align: center; }
+  .title { font-size: 48px; font-weight: 700; letter-spacing: -.03em; color: #15160c; }
+  .sub { font-size: 13px; font-family: monospace; letter-spacing: .1em; color: #6f7148; text-transform: uppercase; margin-top: 8px; }
+  .loading { margin-top: 32px; font-family: monospace; font-size: 12px; color: #46482b; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="title">DECK</div>
+  <div class="sub">Command surface · A. Lim</div>
+  <div class="loading" id="msg">Loading…</div>
+</div>
+<script>
+  const BACKEND_URL    = 'https://script.google.com/macros/s/AKfycbxKzm-HFB95_37QYqEQ2nLW2Whh6bnMLdTz1v6cwJuID5PCHfJBT7sFLHrwZ150Fgwv/exec';
+  const BACKEND_SECRET = 'XjKhKeyD9aCi9VVyGfOk0NTND5Ffk54DyVL3';
+
+  (async () => {
+    const msg = document.getElementById('msg');
+    if (!BACKEND_URL) {
+      msg.textContent = 'Backend not configured — see README.';
+      return;
+    }
+    try {
+      const r = await fetch(`${BACKEND_URL}?action=get&secret=${encodeURIComponent(BACKEND_SECRET)}`);
+      const j = await r.json();
+      const raw = j && j.value ? j.value : null;
+      if (!raw) { msg.textContent = 'No board data found in backend.'; return; }
+      const board = JSON.parse(raw);
+      const live = (board.projects || []).filter(p => p.status !== 'shipped');
+      const repos = (board.repos || []).filter(r => r.status === 'live');
+      msg.innerHTML = `<b>${live.length}</b> live projects &nbsp;·&nbsp; <b>${repos.length}</b> live repos &nbsp;·&nbsp; last synced from deck.html`;
+    } catch (e) {
+      msg.textContent = 'Could not reach backend.';
+    }
+  })();
+</script>
+</body>
+</html>
